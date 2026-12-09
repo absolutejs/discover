@@ -18,7 +18,7 @@
     "changelog.json",
     "dist"
   ],
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "publishConfig": {
     "access": "public"
   },
@@ -36,7 +36,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/index.d.ts",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "absolutejs": {
     "manifestContract": 2
   },
