@@ -2,12 +2,12 @@
   "author": "Alex Kahn",
   "description": "In-house B2B decision-maker discovery — find the right person at a company via importable open-data adapters + LLM/web, so you don't pay PDL/Apollo per person-search.",
   "dependencies": {
-    "@absolutejs/manifest": "^0.9.0",
-    "@sinclair/typebox": "^0.34.0",
-    "@absolutejs/search": "^0.5.1"
+    "@absolutejs/manifest": "^0.10.0",
+    "typebox": "^1.4.8",
+    "@absolutejs/search": "^0.5.2"
   },
   "devDependencies": {
-    "@absolutejs/changelog": "^0.6.0",
+    "@absolutejs/changelog": "^0.9.1",
     "@types/bun": "latest",
     "typescript": "5.8.3"
   },
@@ -36,7 +36,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/index.d.ts",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "absolutejs": {
     "manifestContract": 2
   },
