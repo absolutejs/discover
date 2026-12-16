@@ -7,7 +7,7 @@ const tool = toolFactory<DiscoverDeps>();
 
 const MAX_CONTACTS = 25;
 
-/* Serializable subset of DiscoverDeps: `alwaysExtract` only. `search` and
+/* Serializable subset of DiscoverDeps: `alwaysExtract` and `maxQueries`. `search` and
  * `extract` are function-valued → wiring concerns; `sources` is filled by
  * dataset adapters (`discover/dataset-source`). Like logs' sinks, `sources`
  * is an array while a v1 slot resolves to ONE adapter — fan-out across
@@ -24,6 +24,9 @@ export const manifest = defineManifest<DiscoverDeps, DiscoverDeps>()({
     tagline: "Find the right person to contact at any company.",
   },
   settings: Type.Object({
+    maxQueries: Type.Optional(
+      Type.Integer({ minimum: 1, maximum: 5, title: "Search query budget" }),
+    ),
     alwaysExtract: Type.Optional(
       Type.Boolean({
         description:

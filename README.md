@@ -95,3 +95,13 @@ without it, discovery cannot know your model's capacity and does not partition.
 Do not use character counts as production token estimates. The exported
 `partitionDiscoveryEvidence` and `deduplicateDiscoveryEvidence` utilities are also
 available for other source-grounded extraction pipelines.
+
+## Doctor
+
+Run `absolute doctor --discover` with Doctor 0.18. Doctor checks the second
+argument of both discovery functions. Supply a dataset with `findPeople` or
+pair `extract` with `search`, `searchEvidence` or `research`. GLEIF 0.0.4 only
+looks up companies. A dataset contract alone does not prove contact coverage.
+For live failures use `discoverContactsWithEvidence` and an `onDiagnostic`
+callback. Count events by stage and keep provider errors out of public reports.
+Doctor does not execute callbacks or send searches.

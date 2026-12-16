@@ -36,9 +36,55 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/index.d.ts",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorWiring": {
+      "contract": 1,
+      "calls": {
+        ".": [
+          "discoverContacts",
+          "discoverContactsWithEvidence"
+        ]
+      },
+      "optionsArgument": {
+        "discoverContacts": 1,
+        "discoverContactsWithEvidence": 1
+      },
+      "pipeline": {
+        "slot": "sources",
+        "capability": "findPeople",
+        "callbacks": [
+          "search",
+          "searchEvidence",
+          "research",
+          "extract",
+          "fitsExtractionPrompt",
+          "onDiagnostic"
+        ],
+        "alternatives": [
+          [
+            "extract",
+            "search"
+          ],
+          [
+            "extract",
+            "searchEvidence"
+          ],
+          [
+            "extract",
+            "research"
+          ]
+        ],
+        "unsupported": [
+          {
+            "from": "@absolutejs/dataset-gleif",
+            "name": "gleifSource",
+            "version": "0.0.4"
+          }
+        ]
+      }
+    }
   },
   "exports": {
     ".": {
