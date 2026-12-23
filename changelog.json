@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "@absolutejs/discover/health: discover_datasets, discover_search and discover_extraction checks for @absolutejs/health, recorded by every discovery with no wiring; dataset failures read the DatasetSourceError of the dataset sources",
+					"symbols": [
+						"createDiscoverHealthChecks"
+					]
+				}
+			],
+			"date": "2026-12-23",
+			"version": "0.4.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "changed",
 					"summary": "Declare contact discovery paths and query limits for Doctor.",
 					"symbols": [

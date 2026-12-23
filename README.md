@@ -105,3 +105,33 @@ looks up companies. A dataset contract alone does not prove contact coverage.
 For live failures use `discoverContactsWithEvidence` and an `onDiagnostic`
 callback. Count events by stage and keep provider errors out of public reports.
 Doctor does not execute callbacks or send searches.
+
+## Health
+
+`@absolutejs/discover/health` gives `@absolutejs/health` three checks, and
+there is nothing to wire: every discovery records its parts.
+
+```ts
+import { createHealthChecker } from "@absolutejs/health";
+import { createDiscoverHealthChecks } from "@absolutejs/discover/health";
+
+const checker = createHealthChecker({ checks: createDiscoverHealthChecks() });
+```
+
+| Check | Fails when |
+| --- | --- |
+| `discover_datasets` | a dataset source fails. Each source (its `name`) is judged by itself; a refused token or a 403 fails at once. |
+| `discover_search` | `searchEvidence`, `search` or `research` fails, rate limits, or runs out of quota (which fails at once). A cancelled search isn't counted. |
+| `discover_extraction` | `extract` throws or answers something that isn't a JSON array. |
+
+A failing part leaves a partial result with a limitation, so people see fewer
+contacts, not an error; these checks say which part and why. Failures read
+the `DatasetSourceError` of `@absolutejs/dataset-github` 0.0.4, `-gleif` 0.0.5
+and `-sec-edgar` 0.0.5 (earlier versions answered "nothing found" on failure,
+so they can't be seen), a search's `status`, and otherwise the error's status
+or code. Your own source can throw `discoverFailure(kind)` to say its kind.
+The caller's abort is never counted. Checks keep source and provider names and
+outcome kinds only: never a company, person, query or error text.
+`observed.failing` names the failing parts.
+
+`@absolutejs/health` 0.6 or 0.7 is an optional peer, used for types only.
