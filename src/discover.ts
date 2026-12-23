@@ -11,6 +11,33 @@ import type {
   DiscoveredContact,
   WebSearchResult,
 } from "./types";
+import {
+  discoverFailure,
+  recordDiscoverFailure,
+  recordDiscoverProblem,
+  recordDiscoverSuccess,
+} from "./healthLog";
+import type { SearchStatus } from "@absolutejs/search";
+
+/* A search answer as health sees it: a refusal in the provider's own terms,
+ * or success. A cancelled search is the caller's doing and isn't recorded. */
+const recordSearchStatus = (provider: string, status: SearchStatus) => {
+  if (status === "cancelled") return;
+  if (status === "ok" || status === "empty" || status === "partial")
+    recordDiscoverSuccess("search", provider);
+  else
+    recordDiscoverProblem(
+      "search",
+      provider,
+      status === "rate_limited"
+        ? "busy"
+        : status === "quota_exceeded"
+          ? "quota"
+          : status === "unavailable"
+            ? "down"
+            : "error",
+    );
+};
 const normalize = (value: string) =>
   value
     .normalize("NFKC")
@@ -90,10 +117,10 @@ const parsePeople = (
         .trim(),
     );
   } catch {
-    throw new Error("Contact extraction returned invalid JSON");
+    throw discoverFailure("protocol", "Contact extraction returned invalid JSON");
   }
   if (!Array.isArray(parsed))
-    throw new Error("Contact extraction must return an array");
+    throw discoverFailure("protocol", "Contact extraction must return an array");
   return parsed.flatMap((item) => {
     if (!record(item)) return [];
     const name = string(item.fullName),
@@ -167,6 +194,7 @@ export const discoverContactsWithEvidence = async (
     if (!source.findPeople) continue;
     try {
       const people = await source.findPeople(input);
+      recordDiscoverSuccess("dataset", source.name);
       contacts.push(
         ...people.filter((person) => {
           const domain = hostname(person.domain),
@@ -180,6 +208,7 @@ export const discoverContactsWithEvidence = async (
       );
     } catch (error) {
       input.signal?.throwIfAborted();
+      recordDiscoverFailure("dataset", source.name, error);
       diagnose({ stage: "dataset", source: source.name, error });
       limitations.push(`Dataset ${source.name} unavailable`);
     }
@@ -202,6 +231,7 @@ export const discoverContactsWithEvidence = async (
         try {
           if (deps.searchEvidence) {
             const result = await deps.searchEvidence(query, input.signal);
+            recordSearchStatus(result.provider, result.status);
             sources.push(...result.sources);
             if (result.status !== "ok" && result.status !== "empty") {
               diagnose({
@@ -214,6 +244,7 @@ export const discoverContactsWithEvidence = async (
             }
           } else {
             const results: WebSearchResult[] = await deps.search!(query);
+            recordDiscoverSuccess("search", "search");
             sources.push(
               ...results.map((result) => ({
                 id: result.url,
@@ -226,6 +257,7 @@ export const discoverContactsWithEvidence = async (
           }
         } catch (error) {
           input.signal?.throwIfAborted();
+          recordDiscoverFailure("search", deps.searchEvidence ? "searchEvidence" : "search", error);
           diagnose({ stage: "search", error });
           limitations.push("Search unavailable");
         }
@@ -234,10 +266,15 @@ export const discoverContactsWithEvidence = async (
     if (!sources.length && deps.research) {
       input.signal?.throwIfAborted();
       attempted = true;
-      const fallback = await deps.research(
-        discoveryQueries(input)[0]!,
-        input.signal,
-      );
+      // A throwing fallback still rejects discovery, as before; health hears of it.
+      const fallback = await deps
+        .research(discoveryQueries(input)[0]!, input.signal)
+        .catch((error: unknown) => {
+          if (!input.signal?.aborted)
+            recordDiscoverFailure("search", "research", error);
+          throw error;
+        });
+      recordSearchStatus(fallback.provider, fallback.status);
       sources.push(...fallback.sources);
       if (fallback.status !== "ok" && fallback.status !== "empty") {
         diagnose({
@@ -260,8 +297,10 @@ export const discoverContactsWithEvidence = async (
           input.signal?.throwIfAborted();
           contacts.push(...parsePeople(await deps.extract(promptFor(batch)), input, sources));
         }
+        recordDiscoverSuccess("extraction", "extract");
       } catch (error) {
         input.signal?.throwIfAborted();
+        recordDiscoverFailure("extraction", "extract", error);
         diagnose({ stage: "extraction", error });
         limitations.push("Evidence extraction unavailable");
       }
