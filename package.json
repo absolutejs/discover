@@ -4,7 +4,7 @@
   "dependencies": {
     "@absolutejs/manifest": "^0.10.0",
     "typebox": "^1.4.8",
-    "@absolutejs/search": "^0.5.2"
+    "@absolutejs/search": "^0.9.0"
   },
   "devDependencies": {
     "@absolutejs/changelog": "^0.9.1",
@@ -37,7 +37,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/index.d.ts",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "absolutejs": {
     "manifestContract": 2,
     "doctorWiring": {
