@@ -17,7 +17,8 @@
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "license": "BUSL-1.1",
   "publishConfig": {
@@ -37,7 +38,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/index.d.ts",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "absolutejs": {
     "manifestContract": 2,
     "doctorWiring": {
@@ -85,7 +86,9 @@
           }
         ]
       }
-    }
+    },
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "exports": {
     ".": {
@@ -103,7 +106,8 @@
       "types": "./dist/health.d.ts",
       "import": "./dist/health.js",
       "default": "./dist/health.js"
-    }
+    },
+    "./diagnostics": "./diagnostics.mjs"
   },
   "peerDependencies": {
     "@absolutejs/health": ">=0.6.0 <0.8.0"
