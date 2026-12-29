@@ -129,3 +129,68 @@ test("cancellation during extraction is rethrown, not diagnosed as provider fail
   ).rejects.toBe(reason);
   expect(diagnostics).toEqual([]);
 });
+
+for (const stage of ["dataset", "search", "fit", "extract", "research"]) {
+  test(
+    "an abort during a resolving " + stage + " stops discovery",
+    async () => {
+      const controller = new AbortController();
+      const reason = new Error("caller cancelled");
+      const calls: string[] = [];
+      const step = (at: string) => {
+        calls.push(at);
+        if (at === stage) controller.abort(reason);
+      };
+      const result = discoverContactsWithEvidence(
+        { company: "Acme", signal: controller.signal },
+        {
+          sources: [
+            {
+              name: "first",
+              findPeople: async () => {
+                step("dataset");
+                return [];
+              },
+            },
+            {
+              name: "second",
+              findPeople: async () => {
+                step("second");
+                return [];
+              },
+            },
+          ],
+          maxQueries: 1,
+          search: async () => {
+            step("search");
+            return stage === "research" || stage === "search"
+              ? []
+              : [{ url: source.url, title: source.title, snippet: "fixture" }];
+          },
+          ...(stage === "research"
+            ? {
+                research: async (query: string) => {
+                  step("research");
+                  return { ...(await search(query)), sources: [] };
+                },
+              }
+            : {}),
+          fitsExtractionPrompt: async () => {
+            step("fit");
+            return stage !== "fit";
+          },
+          extract: async () => {
+            step("extract");
+            return "[]";
+          },
+          onDiagnostic: () => {
+            step("diagnostic");
+          },
+        },
+      );
+      await expect(result).rejects.toBe(reason);
+      expect(calls.at(-1)).toBe(stage);
+      expect(calls.filter((value) => value === stage)).toHaveLength(1);
+    },
+  );
+}

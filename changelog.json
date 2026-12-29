@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "fixed",
+					"summary": "Honor cancellation when dataset, search, research, prompt sizing or extraction callbacks resolve after an abort.",
+					"symbols": [
+						"discoverContactsWithEvidence"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.4.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Ship offline discover diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
 				}
