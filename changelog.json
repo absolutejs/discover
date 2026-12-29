@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Inspect discovery inputs, search dependencies, evidence and cached dataset methods with Doctor.",
+					"symbols": [
+						"discoverContactsWithEvidence"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.4.4"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Honor cancellation when dataset, search, research, prompt sizing or extraction callbacks resolve after an abort.",
 					"symbols": [
